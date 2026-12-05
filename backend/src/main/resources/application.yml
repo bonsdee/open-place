@@ -1,0 +1,77 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: open-place-api
+  profiles:
+    # "dev" = local H2 database (no setup). Use "supabase" for your Supabase Postgres.
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Manila
+
+app:
+  timezone: Asia/Manila
+  jwt:
+    # Must be at least 32 characters. ALWAYS override in production.
+    secret: ${JWT_SECRET:change-me-this-is-a-dev-only-secret-key-1234567890}
+    expiration-hours: ${JWT_EXPIRATION_HOURS:168}
+  google:
+    # OAuth 2.0 Web client ID from Google Cloud Console. Leave empty to turn Google sign-in off.
+    client-id: ${GOOGLE_CLIENT_ID:}
+    jwks-uri: ${GOOGLE_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}
+  cors:
+    # Comma-separated list of allowed frontend origins
+    allowed-origins: ${FRONTEND_URL:http://localhost:5173}
+  admin:
+    # A super-admin account is created on startup if these are set and the email doesn't exist yet
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    name: ${ADMIN_NAME:Open Place Admin}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:file:./data/openplace;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  # Sample courts/sessions/bookings on an empty dev database. Set DEMO_DATA=false to start empty.
+  demo-data: ${DEMO_DATA:true}
+  admin:
+    email: ${ADMIN_EMAIL:admin@openplace.local}
+    password: ${ADMIN_PASSWORD:admin12345}
+
+---
+# Supabase (Postgres). Get these from Supabase > Project Settings > Database > Connection string.
+# Use the "Session pooler" host (aws-0-<region>.pooler.supabase.com, port 5432) — it works over IPv4.
+spring:
+  config:
+    activate:
+      on-profile: supabase
+  datasource:
+    url: ${SUPABASE_DB_URL}
+    username: ${SUPABASE_DB_USER}
+    password: ${SUPABASE_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      connection-timeout: 20000
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
