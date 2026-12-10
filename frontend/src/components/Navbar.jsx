@@ -22,6 +22,7 @@ export default function Navbar() {
         <nav className={'nav-links' + (open ? ' open' : '')}>
           <NavLink to="/play" className={link}>Play</NavLink>
           <NavLink to="/courts" className={link}>Courts</NavLink>
+          <NavLink to="/tournaments" className={link}>Tournaments</NavLink>
           {user && (isOwner(user)
             ? <NavLink to="/owner" className={link}>Dashboard</NavLink>
             : <NavLink to="/dashboard" className={link}>Dashboard</NavLink>)}

@@ -93,3 +93,29 @@ export function downloadIcs(s) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** "2026-12-16T23:59:00" (local date-time from the API) -> "Wed, Dec 16 · 11:59 PM" */
+export const fmtDateTime = (iso) => {
+  if (!iso) return ''
+  const [d, t] = iso.split('T')
+  return `${fmtDate(d)} · ${fmtTime(t.slice(0, 5))}`
+}
+
+/** Minutes:seconds left until an ISO instant, or null if passed. */
+export const timeLeft = (isoInstant, now = new Date()) => {
+  if (!isoInstant) return null
+  const ms = new Date(isoInstant) - now
+  if (ms <= 0) return null
+  const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000)
+  return `${m}:${String(s).padStart(2, '0')}`
+}
+
+export const REG_STATUS = {
+  PENDING_PAYMENT: ['badge-wait', 'Awaiting payment'],
+  CONFIRMED: ['badge-ok', 'Registered'],
+  EXPIRED: ['', 'Expired'],
+  CANCELLED: ['', 'Cancelled'],
+  REFUND_DUE: ['badge-bad', 'Refund due'],
+}
+
+export const METHOD_LABEL = { gcash: 'GCash', paymaya: 'Maya', card: 'Card', qrph: 'QR Ph', grab_pay: 'GrabPay', dob: 'Online banking' }

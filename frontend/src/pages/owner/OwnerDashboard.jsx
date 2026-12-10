@@ -28,9 +28,11 @@ export default function OwnerDashboard() {
   const [error, setError] = useState('')
   const [modal, setModal] = useState(null) // 'court' | 'session'
   const [courtId, setCourtId] = useState('')
+  const [tours, setTours] = useState([])
 
   const load = useCallback(() => api.get('/owner/dashboard').then(setD).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
+  useEffect(() => { api.get('/owner/tournaments').then(setTours).catch(() => {}) }, [])
 
   if (error && !d) return <ErrorBox error={error} />
   if (!d) return <Loading />
@@ -62,6 +64,7 @@ export default function OwnerDashboard() {
         </div>
         <div className="row wrap">
           <button className="btn btn-ghost" onClick={() => setModal('court')}><PlusIcon /> Add court</button>
+          {approved.length > 0 && <Link to="/owner/tournaments/new" className="btn btn-ghost"><PlusIcon /> Tournament</Link>}
           <button className="btn" disabled={approved.length === 0} onClick={openSession}><PlusIcon /> New session</button>
         </div>
       </div>
@@ -151,6 +154,26 @@ export default function OwnerDashboard() {
                 <WeeklyChart weeks={d.weeks} />
                 <p className="faint small" style={{ marginTop: 14 }}>All time: {peso(k.collectedAllTime)}. Counts players you've marked as paid.</p>
               </div>
+
+              {tours.length > 0 && (
+                <>
+                  <div className="row-between section-row"><h2>Tournaments</h2><Link to="/owner/tournaments/new" className="see-all small">New →</Link></div>
+                  <div className="card fav-list">
+                    {tours.map(({ tournament: t, collected, refundDue }) => (
+                      <Link key={t.id} to={`/owner/tournaments/${t.id}`} className="fav">
+                        <div className="datebox" style={{ width: 40, height: 44 }}><span className="m">{monthShort(t.date)}</span><span className="d" style={{ fontSize: 18 }}>{dayNum(t.date)}</span></div>
+                        <div className="grow">
+                          <div className="fav-name">{t.name}</div>
+                          <div className="faint small">{t.teamsConfirmed} paid teams · {peso(collected)}{refundDue ? ` · ${refundDue} refund due` : ''}</div>
+                        </div>
+                        <span className={'badge ' + (t.status === 'OPEN' && t.registrationOpen ? 'badge-ok' : t.status === 'CANCELLED' ? 'badge-bad' : '')}>
+                          {t.status === 'OPEN' ? (t.registrationOpen ? 'Open' : 'Deadline passed') : t.status === 'CLOSED' ? 'In play' : t.status === 'COMPLETED' ? 'Finished' : 'Cancelled'}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
 
               <div className="row-between section-row"><h2>Your courts</h2></div>
               <div className="card fav-list">

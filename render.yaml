@@ -1,0 +1,73 @@
+# Render Blueprint for Open Place: Render → New → Blueprint → pick this repo.
+# Creates a free Spring Boot API (Docker, Singapore) and a free static React site.
+# Values marked "sync: false" are asked for once, when you create the Blueprint.
+services:
+  # ---------- Backend: Spring Boot API ----------
+  - type: web
+    runtime: docker
+    name: open-place-api
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: supabase
+      # Supabase > Connect > Session pooler, written as a JDBC URL:
+      # jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: SUPABASE_DB_URL
+        sync: false
+      - key: SUPABASE_DB_USER        # postgres.<project-ref>
+        sync: false
+      - key: SUPABASE_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Your frontend URL, e.g. https://open-place-web.onrender.com (no trailing slash)
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional at first. Leave blank to turn the feature off.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: PAYMONGO_SECRET_KEY
+        sync: false
+      - key: PAYMONGO_WEBHOOK_SECRET
+        sync: false
+      - key: PAYMONGO_METHODS
+        value: gcash,paymaya,card
+      - key: DB_POOL_SIZE
+        value: "5"
+
+  # ---------- Frontend: React static site ----------
+  - type: web
+    runtime: static
+    name: open-place-web
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Your API URL + /api, e.g. https://open-place-api.onrender.com/api
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN

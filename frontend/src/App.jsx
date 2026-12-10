@@ -16,6 +16,12 @@ import PlayerDashboard from './pages/PlayerDashboard.jsx'
 import OwnerCourt from './pages/owner/OwnerCourt.jsx'
 import OwnerSession from './pages/owner/OwnerSession.jsx'
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
+import Tournaments from './pages/Tournaments.jsx'
+import TournamentDetail from './pages/TournamentDetail.jsx'
+import PaymentReturn from './pages/PaymentReturn.jsx'
+import MockCheckout from './pages/MockCheckout.jsx'
+import TournamentForm from './pages/owner/TournamentForm.jsx'
+import OwnerTournament from './pages/owner/OwnerTournament.jsx'
 
 const OWNER = ['OWNER', 'ADMIN']
 
@@ -32,6 +38,13 @@ export default function App() {
           <Route path="/courts" element={<Courts />} />
           <Route path="/courts/:id" element={<CourtDetail />} />
           <Route path="/sessions/:id" element={<SessionDetail />} />
+          <Route path="/tournaments" element={<Tournaments />} />
+          <Route path="/tournaments/:id" element={<TournamentDetail />} />
+          <Route path="/tournaments/:id/payment" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
+          <Route path="/pay/mock/:id" element={<RequireAuth><MockCheckout /></RequireAuth>} />
+          <Route path="/owner/tournaments/new" element={<RequireAuth roles={OWNER}><TournamentForm /></RequireAuth>} />
+          <Route path="/owner/tournaments/:id" element={<RequireAuth roles={OWNER}><OwnerTournament /></RequireAuth>} />
+          <Route path="/owner/tournaments/:id/edit" element={<RequireAuth roles={OWNER}><TournamentForm /></RequireAuth>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<RequireAuth><PlayerDashboard /></RequireAuth>} />
@@ -46,7 +59,7 @@ export default function App() {
       <footer className="footer">
         <div className="container row-between wrap">
           <span>Open Place · Open play pickleball</span>
-          <span>Pay at the venue</span>
+          <span>Open play & tournaments</span>
         </div>
       </footer>
     </>

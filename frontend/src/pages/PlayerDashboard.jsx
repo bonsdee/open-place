@@ -7,7 +7,7 @@ import { Empty, ErrorBox, Loading, StatusBadge } from '../components/ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useNow } from '../hooks.js'
 import {
-  countdown, downloadIcs, fmtDate, fmtFee, fmtTimeRange, greeting, hasEnded, mapsUrl, peso, sessionDate,
+  countdown, downloadIcs, fmtDate, fmtFee, REG_STATUS, fmtTimeRange, greeting, hasEnded, mapsUrl, peso, sessionDate,
 } from '../utils/format.js'
 import './dashboard.css'
 
@@ -17,10 +17,12 @@ export default function PlayerDashboard() {
   const [bookings, setBookings] = useState(null)
   const [open, setOpen] = useState(null)
   const [error, setError] = useState('')
+  const [regs, setRegs] = useState([])
 
   useEffect(() => {
     api.get('/me/bookings').then(setBookings).catch((e) => { setError(e.message); setBookings([]) })
     api.get('/sessions').then(setOpen).catch(() => setOpen([]))
+    api.get('/me/registrations').then(setRegs).catch(() => {})
   }, [])
 
   const d = useMemo(() => {
@@ -160,6 +162,26 @@ export default function PlayerDashboard() {
         </div>
 
         <aside>
+          {regs.some((r) => r.date >= new Date().toISOString().slice(0, 10)) && (
+            <>
+              <div className="row-between section-row"><h2>Tournaments</h2><Link to="/tournaments" className="see-all small">Browse →</Link></div>
+              <div className="card history">
+                {regs.filter((r) => r.date >= new Date().toISOString().slice(0, 10)).map((r) => {
+                  const [cls, label] = REG_STATUS[r.status] || ['', r.status]
+                  return (
+                    <div key={r.id} className="history-row">
+                      <div className="grow">
+                        <Link to={`/tournaments/${r.tournamentId}`} className="fav-name">{r.tournamentName}</Link>
+                        <div className="muted small">{fmtDate(r.date)} · {r.divisionName} · with {r.partnerName}</div>
+                      </div>
+                      {r.canPay ? <a href={r.checkoutUrl} className="btn btn-sm btn-ball">Pay now</a> : <span className={'badge ' + cls}>{label}</span>}
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
+
           <h2 className="section-row">Your courts</h2>
           {d.favorites.length === 0 ? <p className="muted small card">Courts you play at will show up here.</p> : (
             <div className="card fav-list">

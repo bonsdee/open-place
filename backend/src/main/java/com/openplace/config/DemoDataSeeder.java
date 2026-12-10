@@ -2,6 +2,9 @@ package com.openplace.config;
 
 import com.openplace.model.*;
 import com.openplace.repository.BookingRepository;
+import com.openplace.repository.DivisionRepository;
+import com.openplace.repository.TeamRegistrationRepository;
+import com.openplace.repository.TournamentRepository;
 import com.openplace.repository.CourtRepository;
 import com.openplace.repository.PlaySessionRepository;
 import com.openplace.repository.UserRepository;
@@ -42,12 +45,19 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final BookingRepository bookings;
     private final PasswordEncoder encoder;
     private final AppClock clock;
+    private final TournamentRepository tournaments;
+    private final DivisionRepository divisions;
+    private final TeamRegistrationRepository teams;
 
     @Value("${app.demo-data:true}")
     private boolean enabled;
 
     public DemoDataSeeder(UserRepository users, CourtRepository courts, PlaySessionRepository sessions,
-                          BookingRepository bookings, PasswordEncoder encoder, AppClock clock) {
+                          BookingRepository bookings, PasswordEncoder encoder, AppClock clock,
+                          TournamentRepository tournaments, DivisionRepository divisions, TeamRegistrationRepository teams) {
+        this.tournaments = tournaments;
+        this.divisions = divisions;
+        this.teams = teams;
         this.users = users;
         this.courts = courts;
         this.sessions = sessions;
@@ -115,7 +125,43 @@ public class DemoDataSeeder implements CommandLineRunner {
         for (User u : pick(others, 5, rnd)) book(ladder, u, BookingStatus.CONFIRMED, false);
         for (User u : pick(others, 3, rnd)) book(tonight, u, BookingStatus.CONFIRMED, false);
 
+        // An upcoming tournament with some paid duos (Juan is registered in Mixed Doubles).
+        Tournament cup = new Tournament();
+        cup.setCourt(makati);
+        cup.setName("Makati Holiday Open");
+        cup.setDescription("Our year-end doubles tournament. Games to 11, win by 2. Single elimination; finals are best of 3.\nFree drinks for all players. Bring your own paddle.");
+        cup.setDate(today.plusDays(12));
+        cup.setStartTime(LocalTime.of(8, 0));
+        cup.setRegistrationDeadline(today.plusDays(10).atTime(23, 59));
+        tournaments.save(cup);
+        Division mens = division(cup, "Men's Doubles", 800, 16, 0);
+        Division mixed = division(cup, "Mixed Doubles", 600, 12, 1);
+        Division newbies = division(cup, "Beginners (3.0 & below)", 400, 8, 2);
+        List<User> pool = new ArrayList<>(others);
+        java.util.Collections.shuffle(pool, rnd);
+        String[] partners = {"Rafa Lopez", "Nina Cruz", "Gab Reyes", "Iris Tan", "Jomar Dizon", "Kat Villar", "Benj Ong",
+                "Mia Torres", "Zed Ramos", "Pia Lim", "Ryan Sy", "Toni Gomez"};
+        for (int i = 0; i < 7; i++) team(mens, pool.get(i), partners[i], null);
+        team(mixed, juan, "Maria Santos", "Smash & Dash");
+        for (int i = 7; i < 10; i++) team(mixed, pool.get(i), partners[i], null);
+        for (int i = 10; i < 12; i++) team(newbies, pool.get(i), partners[i], null);
+
         log.info("Demo data loaded. Log in as owner@demo.local or player@demo.local (password: password123)");
+    }
+
+    private Division division(Tournament t, String name, int fee, int max, int order) {
+        Division d = new Division();
+        d.setTournament(t); d.setName(name); d.setEntryFee(BigDecimal.valueOf(fee)); d.setMaxTeams(max); d.setSortOrder(order);
+        return divisions.save(d);
+    }
+
+    private void team(Division d, User captain, String partner, String teamName) {
+        TeamRegistration r = new TeamRegistration();
+        r.setDivision(d); r.setCaptain(captain); r.setPartnerName(partner); r.setTeamName(teamName);
+        r.setPartnerEmail(partner.toLowerCase().replace(' ', '.') + "@demo.local");
+        r.setAmount(d.getEntryFee()); r.setStatus(TeamStatus.CONFIRMED);
+        r.setPaymentMethod("gcash"); r.setPaymentId("demo_pay_" + captain.getId() + "_" + d.getId()); r.setPaidAt(Instant.now());
+        teams.save(r);
     }
 
     private User user(String name, String email, String phone, Role role, String hash) {

@@ -22,9 +22,9 @@ On an empty dev database, sample courts, past and upcoming sessions, and booking
 | Login | Password | Sees |
 |---|---|---|
 | `player@demo.local` | `password123` | Player dashboard (Juan) |
-| `owner@demo.local` | `password123` | Court owner dashboard (Olivia) |
+| `owner@demo.local` | `password123` | Court owner dashboard (Olivia), including the "Makati Holiday Open" tournament |
 
-Set `DEMO_DATA=false` to start empty. Demo data never loads on the `supabase` profile. To reload it, stop the app and delete `backend/data/`.
+Set `DEMO_DATA=false` to start empty. Demo data and test-mode payments never run on the `supabase` profile. To reload it, stop the app and delete `backend/data/`.
 
 **Frontend** (needs Node 18+):
 ```bash
@@ -59,6 +59,41 @@ cd backend
 export $(grep -v '^#' .env | xargs) && mvn spring-boot:run
 ```
 
+## Tournaments (doubles, pay-first)
+
+Court owners host tournaments with one or more **divisions** (e.g. Men's / Women's / Mixed, or by skill level). Each division has its own **entry fee per team** and **team cap**.
+
+**Registering a duo**
+1. The captain (logged in) picks a division and enters their partner's name and email (mobile and team name are optional). The partner doesn't need an account.
+2. The app **holds the spot for 30 minutes** and sends the captain to **PayMongo checkout** (GCash, Maya, card).
+3. **The team only counts as registered after payment is confirmed.** Confirmation comes from PayMongo's signed webhook, or from the app asking PayMongo directly when the captain returns. The "success" redirect on its own is never trusted.
+4. If the captain doesn't pay in time, the hold expires (checked every minute) and the spot is released. If they pay late and the division has since filled, the team is flagged **Refund due** for the organizer.
+5. Free divisions (fee 0) confirm immediately.
+
+**Running it (owner)**
+- **Dashboard → + Tournament** to create one. The manage page shows paid teams with contact details, money collected, teams paying right now, and refunds due.
+- **Close registration → Draw bracket** for each division. This is single elimination with a random draw; if the team count isn't a power of 2, the top of the draw gets byes. Tap a match to record the winner and score. The champion is shown when the final is done, and the tournament is marked finished when every division's final is done.
+- **Cancel** marks paid teams "Refund due". Refund them in the PayMongo dashboard, then tap **Mark refunded**.
+
+**Rules enforced by the server**
+- A captain or partner can only be on one team per division.
+- Division caps are respected, including spots held while teams are paying.
+- Entry fees can't change after a team has paid.
+- Brackets can only be drawn after registration closes and no one is mid-payment.
+- A result can't be changed if a later match already depends on it.
+
+### PayMongo setup
+
+1. Create a [PayMongo](https://dashboard.paymongo.com) account and copy your **test secret key** (`sk_test_...`) from **Developers**.
+2. Set `PAYMONGO_SECRET_KEY`. Set `PAYMONGO_METHODS` to only the payment methods enabled on your account.
+3. **Webhook:** in PayMongo **Developers → Webhooks**, add `https://<your-api-domain>/api/payments/paymongo/webhook` with the event **`checkout_session.payment.paid`**, then copy its secret into `PAYMONGO_WEBHOOK_SECRET`. The webhook needs a public HTTPS URL. On your laptop it won't be reachable, but payments still confirm: the return page and the every-minute expiry check both ask PayMongo directly.
+4. `FRONTEND_URL`: the **first** URL is used for PayMongo's success and cancel links. Set it to your real site when deployed.
+5. Make a test payment end to end before switching to `sk_live_...`. Going live requires your PayMongo account to be activated.
+
+**No PayMongo key yet?** In local dev (`dev` profile), `PAYMENTS_MOCK=true` is on by default. Registration then goes to a **test checkout page** in the app with a "Pay (test)" button, so you can try the whole flow. No real money moves. Test mode is never on in the `supabase` profile; without a key there, paid registration shows "Online payment isn't set up yet".
+
+> The integration uses PayMongo's Checkout Sessions API (`https://api.paymongo.com/v2`, configurable with `PAYMONGO_API_BASE`). It was tested against a stand-in PayMongo server, not PayMongo itself, so do one real test-mode payment first. If PayMongo's v2 retrieve endpoint gives you trouble, set `PAYMONGO_API_BASE=https://api.paymongo.com/v1`.
+
 ## Google sign-in
 
 Players and owners can use **Continue with Google** on the login and sign-up pages. The browser gets a signed ID token from Google, and the backend checks it (signature against Google's public keys, audience = your client ID, issuer, expiry, verified email) before issuing the app's own login token. No client secret or redirect URL is needed.
@@ -83,16 +118,7 @@ How accounts are matched:
 
 ## Deploy
 
-- **Backend**: `backend/Dockerfile` builds and runs the jar. Works on Render, Railway, Fly, and similar hosts. Set the environment variables above. `PORT` is respected.
-- **Frontend**: `npm run build` → deploy `dist/` as a static site. Set `VITE_API_URL=https://your-api.com/api` at build time. SPA rewrites are included for Netlify/Render (`public/_redirects`) and Vercel (`vercel.json`).
-
-## Pages
-
-- `/`: landing page with live data: a "games today / upcoming" counter, the next 3 sessions with how full they are, animated counts (courts, upcoming sessions, open spots, players), a scrollable "this week" row, a Players / Court owners "how it works" switch, the busiest courts, and an owner sign-up section. The headline rotates through the cities your approved courts are in.
-- `/play`: all upcoming sessions, with search and date filters
-- `/dashboard` (**player dashboard**): your next game with a live countdown, directions and an "Add to calendar" (.ics) button; games played, hours on court and amount paid; your other upcoming games; suggested sessions (courts and cities you've played at come first); your most-played courts; recent games with paid/unpaid status
-- `/owner` (**court owner dashboard**): action alerts (unpaid money from past sessions, full sessions with a waitlist, courts awaiting approval); upcoming fill rate, sessions, money collected this month and unpaid; the next sessions with fill bars and countdowns; payments to follow up; an 8-week "collected per week" chart; per-court stats. Post a new session or add a court from here.
-- `/courts`, `/courts/:id`, `/sessions/:id`, `/my-games`, `/owner/...`, `/admin`
+See **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions on **Render (free) + Supabase**. `render.yaml` sets up both services as a Render Blueprint.
 
 ## Roles
 
@@ -124,6 +150,14 @@ POST /api/sessions/{id}/join    POST /api/sessions/{id}/leave     GET /api/me/bo
 GET  /api/courts?q=             GET /api/courts/{id}
 GET  /api/stats                 (live numbers for the landing page)
 GET  /api/owner/dashboard       (owner KPIs, agenda, unpaid, weekly money collected)
+
+Tournaments
+GET  /api/tournaments[?q=&past=true]     GET /api/tournaments/{id}     GET /api/tournaments/divisions/{id}/bracket
+POST /api/tournaments/divisions/{id}/register  -> { registration, checkoutUrl }
+GET  /api/me/registrations   GET /api/registrations/{id}   POST /api/registrations/{id}/refresh | /cancel
+POST /api/payments/paymongo/webhook      (PayMongo → us, signature-checked)
+/api/owner: GET|POST /tournaments, GET|PUT /tournaments/{id}, POST /tournaments/{id}/close|reopen|cancel,
+            POST /registrations/{id}/refunded, POST|DELETE /divisions/{id}/bracket, POST|DELETE /matches/{id}/result
 
 /api/owner  (OWNER, ADMIN)
   GET|POST /courts   GET|PUT|DELETE /courts/{id}   POST /courts/{id}/sessions
