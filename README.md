@@ -134,3 +134,4 @@ GET  /api/owner/dashboard       (owner KPIs, agenda, unpaid, weekly money collec
   GET /stats   GET /users   GET /courts?status=   POST /courts/{id}/approve|reject
 ```
 # open-place
+# open_place
