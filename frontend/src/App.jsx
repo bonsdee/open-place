@@ -1,8 +1,9 @@
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Navbar from './components/Navbar.jsx'
 import { RequireAuth } from './components/ui.jsx'
 import Landing from './pages/Landing.jsx'
+import { Privacy, Terms } from './pages/Legal.jsx'
 import Play from './pages/Play.jsx'
 import Courts from './pages/Courts.jsx'
 import CourtDetail from './pages/CourtDetail.jsx'
@@ -45,6 +46,8 @@ export default function App() {
           <Route path="/owner/tournaments/new" element={<RequireAuth roles={OWNER}><TournamentForm /></RequireAuth>} />
           <Route path="/owner/tournaments/:id" element={<RequireAuth roles={OWNER}><OwnerTournament /></RequireAuth>} />
           <Route path="/owner/tournaments/:id/edit" element={<RequireAuth roles={OWNER}><TournamentForm /></RequireAuth>} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<RequireAuth><PlayerDashboard /></RequireAuth>} />
@@ -59,7 +62,10 @@ export default function App() {
       <footer className="footer">
         <div className="container row-between wrap">
           <span>Open Place · Open play pickleball</span>
-          <span>Open play & tournaments</span>
+          <span className="row" style={{ gap: 16 }}>
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+          </span>
         </div>
       </footer>
     </>

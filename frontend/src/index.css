@@ -273,3 +273,12 @@ main.container { padding-top: 28px; padding-bottom: 72px; }
 .google-btn { display: flex; justify-content: center; min-height: 44px; width: 100%; }
 .or-divider { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* Legal pages */
+.legal { max-width: 720px; }
+.legal h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+.legal p, .legal li { color: #333; line-height: 1.7; }
+.legal ul { padding-left: 20px; margin: 8px 0; }
+.legal li + li { margin-top: 6px; }
+.legal a { text-decoration: underline; text-underline-offset: 3px; }
+.footer a:hover { color: var(--text); }
