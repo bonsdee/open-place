@@ -48,4 +48,6 @@ public interface TeamRegistrationRepository extends JpaRepository<TeamRegistrati
 
     @Query("select r from TeamRegistration r where r.status = com.openplace.model.TeamStatus.PENDING_PAYMENT and r.holdExpiresAt <= :now")
     List<TeamRegistration> findExpiredHolds(@Param("now") Instant now);
+
+    long countByDivisionIdAndStatus(Long divisionId, com.openplace.model.TeamStatus status);
 }

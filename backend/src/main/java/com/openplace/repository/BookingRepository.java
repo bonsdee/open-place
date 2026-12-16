@@ -60,9 +60,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             where b.status = com.openplace.model.BookingStatus.CONFIRMED
               and b.session.status = com.openplace.model.SessionStatus.OPEN
               and b.session.court.status = com.openplace.model.CourtStatus.APPROVED
-              and b.session.date >= :from
+              and b.session.date >= :today
+              and (b.session.date > :today or b.session.endTime > :nowTime)
             """)
-    long countConfirmedPublicFrom(@Param("from") java.time.LocalDate from);
+    long countConfirmedPublicFrom(@Param("today") java.time.LocalDate today, @Param("nowTime") java.time.LocalTime nowTime);
 
     @Query("select b from Booking b where b.user.id = :userId and b.session.id in :sessionIds")
     List<Booking> findForUserInSessions(@Param("userId") Long userId, @Param("sessionIds") Collection<Long> sessionIds);

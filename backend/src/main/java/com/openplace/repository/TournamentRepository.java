@@ -11,6 +11,9 @@ import java.util.Optional;
 
 public interface TournamentRepository extends JpaRepository<Tournament, Long> {
 
+    boolean existsByCourtId(Long courtId);
+
+
     @Query("select t from Tournament t join fetch t.court c join fetch c.owner where t.id = :id")
     Optional<Tournament> findDetailed(@Param("id") Long id);
 

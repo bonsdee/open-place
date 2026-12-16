@@ -8,7 +8,7 @@ const weekLabel = (iso) => parseDate(iso).toLocaleDateString('en-PH', { month: '
 /** Single-series bar chart of money collected per week, with hover/tap tooltips and a screen-reader table. */
 export default function WeeklyChart({ weeks }) {
   const [active, setActive] = useState(weeks.length - 1)
-  const max = Math.max(1, ...weeks.map((w) => Number(w.collected)))
+  const max = Math.max(1000, ...weeks.map((w) => Number(w.collected)))
   const nice = niceCeil(max)
   const cur = weeks[active]
 

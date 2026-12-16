@@ -29,9 +29,12 @@ public class CourtService {
     private final UserRepository users;
     private final SessionMapper mapper;
     private final AppClock clock;
+    private final com.openplace.repository.TournamentRepository tournaments;
 
     public CourtService(CourtRepository courts, PlaySessionRepository sessions, BookingRepository bookings,
-                        UserRepository users, SessionMapper mapper, AppClock clock) {
+                        UserRepository users, SessionMapper mapper, AppClock clock,
+                        com.openplace.repository.TournamentRepository tournaments) {
+        this.tournaments = tournaments;
         this.courts = courts;
         this.sessions = sessions;
         this.bookings = bookings;
@@ -51,7 +54,7 @@ public class CourtService {
         if (c.getStatus() != CourtStatus.APPROVED && !canManage(c, viewer)) {
             throw ApiException.notFound("Court not found.");
         }
-        var upcoming = sessions.findByCourtFrom(id, clock.today()).stream()
+        var upcoming = sessions.findByCourtFrom(id, clock.today(), clock.now().toLocalTime()).stream()
                 .filter(s -> s.getStatus() == SessionStatus.OPEN)
                 .toList();
         return new CourtDetailDto(CourtDto.of(c),
@@ -95,6 +98,9 @@ public class CourtService {
         Court c = requireManageable(id);
         if (!sessions.findAllByCourt(id).isEmpty()) {
             throw ApiException.conflict("This court has sessions. Cancel them instead of deleting the court.");
+        }
+        if (tournaments.existsByCourtId(id)) {
+            throw ApiException.conflict("This court has tournaments. Cancel them instead of deleting the court.");
         }
         courts.delete(c);
     }

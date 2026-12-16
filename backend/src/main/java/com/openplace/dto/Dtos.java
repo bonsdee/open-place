@@ -15,9 +15,9 @@ public final class Dtos {
 
     // ---------- Auth ----------
     public record RegisterRequest(
-            @NotBlank(message = "Name is required") @Size(max = 100) String name,
+            @NotBlank(message = "Name is required") @Size(max = 100, message = "Name must be at most 100 characters.") String name,
             @NotBlank(message = "Email is required") @Email(message = "Enter a valid email") String email,
-            @Size(max = 30) String phone,
+            @Size(max = 30, message = "Mobile number must be at most 30 characters.") String phone,
             @NotBlank(message = "Password is required") @Size(min = 8, max = 100, message = "Password must be at least 8 characters") String password,
             Role role,
             @Size(max = 20, message = "In-game name can be at most 20 characters")
@@ -28,8 +28,8 @@ public final class Dtos {
             @NotBlank(message = "Password is required") String password) {}
 
     public record UpdateProfileRequest(
-            @NotBlank(message = "Name is required") @Size(max = 100) String name,
-            @Size(max = 30) String phone,
+            @NotBlank(message = "Name is required") @Size(max = 100, message = "Name must be at most 100 characters.") String name,
+            @Size(max = 30, message = "Mobile number must be at most 30 characters.") String phone,
             @Size(max = 20, message = "In-game name can be at most 20 characters")
             @Pattern(regexp = "^$|^[\\p{L}\\p{N} ._-]{2,20}$", message = "In-game name: 2–20 letters, numbers, spaces, dots, dashes or underscores") String nickname) {}
 
@@ -48,11 +48,11 @@ public final class Dtos {
 
     // ---------- Courts ----------
     public record CourtRequest(
-            @NotBlank(message = "Court name is required") @Size(max = 120) String name,
-            @NotBlank(message = "Address is required") @Size(max = 255) String address,
-            @NotBlank(message = "City is required") @Size(max = 80) String city,
-            @Size(max = 1000) String description,
-            @Size(max = 30) String contactNumber) {}
+            @NotBlank(message = "Court name is required") @Size(max = 120, message = "Court name must be at most 120 characters.") String name,
+            @NotBlank(message = "Address is required") @Size(max = 255, message = "Address must be at most 255 characters.") String address,
+            @NotBlank(message = "City is required") @Size(max = 80, message = "City must be at most 80 characters.") String city,
+            @Size(max = 1000, message = "Description must be at most 1000 characters.") String description,
+            @Size(max = 30, message = "Contact number must be at most 30 characters.") String contactNumber) {}
 
     public record CourtDto(Long id, String name, String address, String city, String description,
                            String contactNumber, CourtStatus status, String reviewNote,
@@ -66,18 +66,18 @@ public final class Dtos {
 
     public record CourtDetailDto(CourtDto court, List<SessionDto> sessions) {}
 
-    public record ReviewRequest(@Size(max = 500) String note) {}
+    public record ReviewRequest(@Size(max = 500, message = "Note must be at most 500 characters.") String note) {}
 
     // ---------- Sessions ----------
     public record SessionRequest(
-            @NotBlank(message = "Title is required") @Size(max = 120) String title,
+            @NotBlank(message = "Title is required") @Size(max = 120, message = "Title must be at most 120 characters.") String title,
             @NotNull(message = "Date is required") LocalDate date,
             @NotNull(message = "Start time is required") LocalTime startTime,
             @NotNull(message = "End time is required") LocalTime endTime,
             @NotNull(message = "Max players is required") @Min(value = 2, message = "At least 2 players")
             @Max(value = 200, message = "At most 200 players") Integer maxPlayers,
             @NotNull(message = "Fee is required") @DecimalMin(value = "0", message = "Fee can't be negative") BigDecimal fee,
-            @Size(max = 1000) String notes) {}
+            @Size(max = 1000, message = "Notes must be at most 1000 characters.") String notes) {}
 
     public record SessionDto(Long id, Long courtId, String courtName, String courtCity, String courtAddress,
                              String title, LocalDate date, LocalTime startTime, LocalTime endTime,
@@ -95,7 +95,7 @@ public final class Dtos {
     public record RosterDto(SessionDto session, List<RosterEntryDto> confirmed, List<RosterEntryDto> waitlist,
                             long paidCount) {}
 
-    public record PaidRequest(@NotNull Boolean paid) {}
+    public record PaidRequest(@NotNull(message = "Say whether the player has paid") Boolean paid) {}
 
     // ---------- Landing page ----------
     public record PublicStatsDto(long courts, long players, long upcomingSessions, long sessionsToday,

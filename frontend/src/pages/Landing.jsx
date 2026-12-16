@@ -272,9 +272,11 @@ export default function Landing() {
               <Link to="/play" className="see-all">See all →</Link>
             </Reveal>
           </div>
-          <div className="rail">
-            {thisWeek.map((s, i) => (
-              <Reveal key={s.id} delay={Math.min(i, 4) * 60} className="rail-item">
+          {/* Reveal the rail as one block: cards that start off-screen sideways never
+              cross the viewport vertically, so per-card reveals would stay hidden. */}
+          <Reveal className="rail">
+            {thisWeek.map((s) => (
+              <div key={s.id} className="rail-item">
                 <Link to={`/sessions/${s.id}`} className="card card-link rail-card">
                   <div className="row-between">
                     <span className="small muted">{fmtDate(s.date)}</span>
@@ -288,9 +290,9 @@ export default function Landing() {
                     <span className="small">{s.confirmedCount}/{s.maxPlayers} in</span>
                   </div>
                 </Link>
-              </Reveal>
+              </div>
             ))}
-          </div>
+          </Reveal>
         </section>
       )}
 

@@ -41,11 +41,12 @@ public class AdminService {
     /** Live numbers for the public landing page. */
     public com.openplace.dto.Dtos.PublicStatsDto publicStats() {
         var today = clock.today();
-        long capacity = sessions.sumCapacityPublic(today);
-        long taken = bookings.countConfirmedPublicFrom(today);
+        var nowTime = clock.now().toLocalTime();
+        long capacity = sessions.sumCapacityPublic(today, nowTime);
+        long taken = bookings.countConfirmedPublicFrom(today, nowTime);
         return new com.openplace.dto.Dtos.PublicStatsDto(
                 courts.countByStatus(CourtStatus.APPROVED), users.countByRole(Role.PLAYER),
-                sessions.countPublic(today, java.time.LocalDate.of(9999, 12, 31)), sessions.countPublic(today, today),
+                sessions.countPublic(today, java.time.LocalDate.of(9999, 12, 31), nowTime), sessions.countPublic(today, today, nowTime),
                 Math.max(0, capacity - taken), courts.approvedCities());
     }
 

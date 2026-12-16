@@ -45,7 +45,7 @@ public class SessionService {
         LocalDate from = date == null || date.isBefore(today) ? today : date;
         LocalDate to = date == null ? FAR_FUTURE : date;
         if (to.isBefore(from)) return List.of();
-        var list = sessions.searchUpcoming(from, to, CourtService.likePattern(q));
+        var list = sessions.searchUpcoming(from, to, CourtService.likePattern(q), today, clock.now().toLocalTime());
         return mapper.toDtos(list, CurrentUser.optional().map(AuthUser::id).orElse(null), false);
     }
 

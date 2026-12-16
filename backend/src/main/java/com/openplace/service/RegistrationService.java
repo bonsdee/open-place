@@ -78,7 +78,7 @@ public class RegistrationService {
             if (r.getCaptain().getId().equals(me.id())) {
                 throw ApiException.conflict(r.getStatus() == TeamStatus.CONFIRMED
                         ? "You're already registered in this division."
-                        : "You already started a registration here. Finish paying for it in My tournaments.");
+                        : "You already started a registration here. Use Complete payment under Your teams on this page to finish it.");
             }
             if (r.getPartnerEmail().equalsIgnoreCase(captain.getEmail())) throw ApiException.conflict("You're already on a team in this division.");
             if (r.getPartnerEmail().equalsIgnoreCase(partnerEmail) || capEmail.equals(partnerEmail)) {
@@ -86,7 +86,11 @@ public class RegistrationService {
             }
         }
         if (teams.countTaken(divisionId, now) >= d.getMaxTeams()) {
-            throw ApiException.conflict("This division is full.");
+            long confirmed = teams.countByDivisionIdAndStatus(divisionId, TeamStatus.CONFIRMED);
+            throw ApiException.conflict(confirmed >= d.getMaxTeams()
+                    ? "This division is full."
+                    : "The last spots are on hold while other teams pay. Check back in " + hold.toMinutes()
+                      + (hold.toMinutes() == 1 ? " minute" : " minutes") + " in case one opens up.");
         }
 
         TeamRegistration r = new TeamRegistration();

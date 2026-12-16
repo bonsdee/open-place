@@ -4,7 +4,7 @@ import { api } from '../../api/client.js'
 import { SessionForm } from '../../components/Forms.jsx'
 import { ArrowLeft, XIcon } from '../../components/Icons.jsx'
 import { Empty, ErrorBox, Loading, Modal, StatusBadge } from '../../components/ui.jsx'
-import { fmtDateLong, fmtFee, fmtTimeRange } from '../../utils/format.js'
+import { fmtDateLong, fmtFee, fmtTimeRange, peso } from '../../utils/format.js'
 
 function Row({ e, onPaid, onRemove, showPaid }) {
   return (
@@ -81,7 +81,7 @@ export default function OwnerSession() {
       <div className="stats">
         <div className="card stat"><div className="big-num">{s.confirmedCount}<span className="faint" style={{ fontSize: '1rem' }}>/{s.maxPlayers}</span></div><div className="label">Players in</div></div>
         <div className="card stat"><div className="big-num">{s.waitlistCount}</div><div className="label">On waitlist</div></div>
-        {Number(s.fee) > 0 && <div className="card stat"><div className="big-num">{r.paidCount}<span className="faint" style={{ fontSize: '1rem' }}>/{r.confirmed.length}</span></div><div className="label">Paid · {fmtFee(collected)} collected{unpaid > 0 ? ` · ${unpaid} unpaid` : ''}</div></div>}
+        {Number(s.fee) > 0 && <div className="card stat"><div className="big-num">{r.paidCount}<span className="faint" style={{ fontSize: '1rem' }}>/{r.confirmed.length}</span></div><div className="label">Paid · {peso(collected)} collected{unpaid > 0 ? ` · ${unpaid} unpaid` : ''}</div></div>}
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>

@@ -26,16 +26,24 @@ public interface PlaySessionRepository extends JpaRepository<PlaySession, Long> 
             where c.status = com.openplace.model.CourtStatus.APPROVED
               and s.status = com.openplace.model.SessionStatus.OPEN
               and s.date between :from and :to
+              and (s.date > :today or s.endTime > :nowTime)
               and (lower(c.name) like :q or lower(c.city) like :q or lower(s.title) like :q)
             order by s.date, s.startTime
             """)
     /** q must be a lowercase LIKE pattern, e.g. "%makati%" ("%%" matches all). */
     List<PlaySession> searchUpcoming(@Param("from") LocalDate from,
                                      @Param("to") LocalDate to,
-                                     @Param("q") String q);
+                                     @Param("q") String q,
+                                     @Param("today") LocalDate today,
+                                     @Param("nowTime") java.time.LocalTime nowTime);
 
-    @Query("select s from PlaySession s join fetch s.court c where c.id = :courtId and s.date >= :from order by s.date, s.startTime")
-    List<PlaySession> findByCourtFrom(@Param("courtId") Long courtId, @Param("from") LocalDate from);
+    @Query("""
+            select s from PlaySession s join fetch s.court c
+            where c.id = :courtId and s.date >= :today and (s.date > :today or s.endTime > :nowTime)
+            order by s.date, s.startTime
+            """)
+    List<PlaySession> findByCourtFrom(@Param("courtId") Long courtId, @Param("today") LocalDate today,
+                                      @Param("nowTime") java.time.LocalTime nowTime);
 
     @Query("select s from PlaySession s join fetch s.court c where c.id = :courtId order by s.date desc, s.startTime desc")
     List<PlaySession> findAllByCourt(@Param("courtId") Long courtId);
@@ -43,16 +51,18 @@ public interface PlaySessionRepository extends JpaRepository<PlaySession, Long> 
     @Query("""
             select coalesce(sum(s.maxPlayers), 0) from PlaySession s
             where s.court.status = com.openplace.model.CourtStatus.APPROVED
-              and s.status = com.openplace.model.SessionStatus.OPEN and s.date >= :from
+              and s.status = com.openplace.model.SessionStatus.OPEN and s.date >= :today
+              and (s.date > :today or s.endTime > :nowTime)
             """)
-    long sumCapacityPublic(@Param("from") LocalDate from);
+    long sumCapacityPublic(@Param("today") LocalDate today, @Param("nowTime") java.time.LocalTime nowTime);
 
     @Query("""
             select count(s) from PlaySession s
             where s.court.status = com.openplace.model.CourtStatus.APPROVED
-              and s.status = com.openplace.model.SessionStatus.OPEN and s.date between :from and :to
+              and s.status = com.openplace.model.SessionStatus.OPEN and s.date between :today and :to
+              and (s.date > :today or s.endTime > :nowTime)
             """)
-    long countPublic(@Param("from") LocalDate from, @Param("to") LocalDate to);
+    long countPublic(@Param("today") LocalDate today, @Param("to") LocalDate to, @Param("nowTime") java.time.LocalTime nowTime);
 
     @Query("select s from PlaySession s join fetch s.court c where c.owner.id = :ownerId order by s.date, s.startTime")
     List<PlaySession> findAllForOwner(@Param("ownerId") Long ownerId);

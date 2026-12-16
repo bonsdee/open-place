@@ -8,12 +8,14 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useNow } from '../hooks.js'
 import {
   countdown, downloadIcs, fmtDate, fmtFee, REG_STATUS, fmtTimeRange, greeting, hasEnded, mapsUrl, peso, sessionDate,
+  toISODate,
 } from '../utils/format.js'
 import './dashboard.css'
 
 export default function PlayerDashboard() {
   const { user } = useAuth()
   const now = useNow()
+  const todayISO = toISODate(now)
   const [bookings, setBookings] = useState(null)
   const [open, setOpen] = useState(null)
   const [error, setError] = useState('')
@@ -162,11 +164,11 @@ export default function PlayerDashboard() {
         </div>
 
         <aside>
-          {regs.some((r) => r.date >= new Date().toISOString().slice(0, 10)) && (
+          {regs.some((r) => r.date >= todayISO) && (
             <>
               <div className="row-between section-row"><h2>Tournaments</h2><Link to="/tournaments" className="see-all small">Browse →</Link></div>
               <div className="card history">
-                {regs.filter((r) => r.date >= new Date().toISOString().slice(0, 10)).map((r) => {
+                {regs.filter((r) => r.date >= todayISO).map((r) => {
                   const [cls, label] = REG_STATUS[r.status] || ['', r.status]
                   return (
                     <div key={r.id} className="history-row">
