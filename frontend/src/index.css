@@ -296,3 +296,4 @@ main.container { padding-top: 28px; padding-bottom: 72px; }
 .google-busy { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 600; padding: 10px; border-radius: 999px; background: #f0f0eb; }
 .google-busy .waking-spin { border-color: rgba(17,17,17,.15); border-top-color: var(--text); }
 @keyframes spin { to { transform: rotate(360deg); } }
+.ign-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: #f4f4ef; }

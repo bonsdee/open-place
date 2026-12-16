@@ -27,6 +27,7 @@ export default function Navbar() {
             ? <NavLink to="/owner" className={link}>Dashboard</NavLink>
             : <NavLink to="/dashboard" className={link}>Dashboard</NavLink>)}
           {user && <NavLink to="/my-games" className={link}>My games</NavLink>}
+          {user && <NavLink to="/account" className={link}>Account</NavLink>}
           {isAdmin(user) && <NavLink to="/admin" className={link}>Admin</NavLink>}
           {user ? (
             <button className="nav-link btn-link" style={{ textDecoration: 'none', textAlign: 'left' }}

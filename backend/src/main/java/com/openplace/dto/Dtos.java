@@ -19,7 +19,9 @@ public final class Dtos {
             @NotBlank(message = "Email is required") @Email(message = "Enter a valid email") String email,
             @Size(max = 30) String phone,
             @NotBlank(message = "Password is required") @Size(min = 8, max = 100, message = "Password must be at least 8 characters") String password,
-            Role role) {}
+            Role role,
+            @Size(max = 20, message = "In-game name can be at most 20 characters")
+            @Pattern(regexp = "^$|^[\\p{L}\\p{N} ._-]{2,20}$", message = "In-game name: 2–20 letters, numbers, spaces, dots, dashes or underscores") String nickname) {}
 
     public record LoginRequest(
             @NotBlank(message = "Email is required") String email,
@@ -27,13 +29,15 @@ public final class Dtos {
 
     public record UpdateProfileRequest(
             @NotBlank(message = "Name is required") @Size(max = 100) String name,
-            @Size(max = 30) String phone) {}
+            @Size(max = 30) String phone,
+            @Size(max = 20, message = "In-game name can be at most 20 characters")
+            @Pattern(regexp = "^$|^[\\p{L}\\p{N} ._-]{2,20}$", message = "In-game name: 2–20 letters, numbers, spaces, dots, dashes or underscores") String nickname) {}
 
     public record UserDto(Long id, String name, String email, String phone, Role role, Instant createdAt,
-                          String avatarUrl, boolean google) {
+                          String avatarUrl, boolean google, String nickname) {
         public static UserDto of(User u) {
             return new UserDto(u.getId(), u.getName(), u.getEmail(), u.getPhone(), u.getRole(), u.getCreatedAt(),
-                    u.getAvatarUrl(), u.getGoogleId() != null);
+                    u.getAvatarUrl(), u.getGoogleId() != null, u.getNickname());
         }
     }
 
@@ -85,7 +89,7 @@ public final class Dtos {
     // ---------- Bookings ----------
     public record MyBookingDto(Long id, BookingStatus status, boolean paid, Integer waitlistPosition, SessionDto session) {}
 
-    public record RosterEntryDto(Long bookingId, Long userId, String name, String email, String phone,
+    public record RosterEntryDto(Long bookingId, Long userId, String name, String nickname, String email, String phone,
                                  BookingStatus status, boolean paid, Instant joinedAt, Integer waitlistPosition) {}
 
     public record RosterDto(SessionDto session, List<RosterEntryDto> confirmed, List<RosterEntryDto> waitlist,

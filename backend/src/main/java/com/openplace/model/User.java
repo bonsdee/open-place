@@ -35,6 +35,10 @@ public class User {
     @Column(name = "avatar_url", length = 500)
     private String avatarUrl;
 
+    /** In-game name shown to other players in open play (optional). */
+    @Column(length = 20)
+    private String nickname;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -54,4 +58,13 @@ public class User {
     public void setGoogleId(String googleId) { this.googleId = googleId; }
     public String getAvatarUrl() { return avatarUrl; }
     public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
+    public String getNickname() { return nickname; }
+    public void setNickname(String nickname) { this.nickname = nickname; }
+
+    /** What other players see: the in-game name if set, otherwise "Juan D." */
+    public String getDisplayName() {
+        if (nickname != null && !nickname.isBlank()) return nickname;
+        String[] parts = name.trim().split("\\s+");
+        return parts.length == 1 ? parts[0] : parts[0] + " " + parts[parts.length - 1].charAt(0) + ".";
+    }
 }

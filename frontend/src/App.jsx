@@ -15,6 +15,7 @@ import MyGames from './pages/MyGames.jsx'
 import NotFound from './pages/NotFound.jsx'
 import OwnerDashboard from './pages/owner/OwnerDashboard.jsx'
 import PlayerDashboard from './pages/PlayerDashboard.jsx'
+import Account from './pages/Account.jsx'
 import OwnerCourt from './pages/owner/OwnerCourt.jsx'
 import OwnerSession from './pages/owner/OwnerSession.jsx'
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<RequireAuth><PlayerDashboard /></RequireAuth>} />
+          <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/my-games" element={<RequireAuth><MyGames /></RequireAuth>} />
           <Route path="/owner" element={<RequireAuth roles={OWNER}><OwnerDashboard /></RequireAuth>} />
           <Route path="/owner/courts/:id" element={<RequireAuth roles={OWNER}><OwnerCourt /></RequireAuth>} />

@@ -11,7 +11,7 @@ function Row({ e, onPaid, onRemove, showPaid }) {
     <div className="roster-row">
       {e.waitlistPosition && <span className="badge" style={{ minWidth: 34, justifyContent: 'center' }}>#{e.waitlistPosition}</span>}
       <div className="who">
-        <div className="name">{e.name}</div>
+        <div className="name">{e.nickname ? <>{e.nickname} <span className="muted" style={{ fontWeight: 400 }}>· {e.name}</span></> : e.name}</div>
         <div className="contact">{[e.phone, e.email].filter(Boolean).join(' · ')}</div>
       </div>
       {showPaid && (

@@ -65,7 +65,7 @@ export default function AdminDashboard() {
             {users.map((u) => (
               <div key={u.id} className="roster-row">
                 <div className="who">
-                  <div className="name">{u.name}</div>
+                  <div className="name">{u.name}{u.nickname && <span className="muted" style={{ fontWeight: 400 }}> · "{u.nickname}"</span>}</div>
                   <div className="contact">{[u.email, u.phone].filter(Boolean).join(' · ')}</div>
                 </div>
                 <span className={'badge' + (u.role === 'ADMIN' ? ' badge-dark' : u.role === 'OWNER' ? ' badge-spots' : '')}>{ROLE_LABEL[u.role]}</span>

@@ -73,6 +73,7 @@ public class AuthService {
         u.setName(req.name().trim());
         u.setEmail(email);
         u.setPhone(blankToNull(req.phone()));
+        u.setNickname(cleanNickname(req.nickname(), null));
         u.setPasswordHash(encoder.encode(req.password()));
         u.setRole(role);
         users.save(u);
@@ -99,7 +100,19 @@ public class AuthService {
         User u = load(CurrentUser.require().id());
         u.setName(req.name().trim());
         u.setPhone(blankToNull(req.phone()));
+        u.setNickname(cleanNickname(req.nickname(), u.getId()));
         return UserDto.of(u);
+    }
+
+    /** Trims and collapses spaces; null if blank. In-game names are unique, ignoring capital letters. */
+    private String cleanNickname(String raw, Long selfId) {
+        String n = blankToNull(raw);
+        if (n == null) return null;
+        n = n.replaceAll("\\s+", " ");
+        users.findByNicknameIgnoreCase(n)
+                .filter(other -> !other.getId().equals(selfId))
+                .ifPresent(other -> { throw ApiException.conflict("That in-game name is taken. Try another one."); });
+        return n;
     }
 
     private User load(Long id) {

@@ -7,6 +7,8 @@ import { SpotsBadge } from '../components/SessionCard.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { fmtDateLong, fmtFee, fmtTimeRange } from '../utils/format.js'
 
+const shortName = (full = '') => { const p = full.trim().split(/\s+/); return p.length < 2 ? p[0] : `${p[0]} ${p[p.length - 1][0]}.` }
+
 export default function SessionDetail() {
   const { id } = useParams()
   const { user } = useAuth()
@@ -94,6 +96,11 @@ export default function SessionDetail() {
                 {s.players.map((p, i) => <span key={i} className="player-pill"><span className="avatar">{initials(p)}</span>{p}</span>)}
               </div>
             ) : <p className="muted small">No one yet. Be the first!</p>}
+            {user && !user.nickname && (
+              <p className="small muted" style={{ marginTop: 12 }}>
+                Players see you as "{shortName(user.name)}". <Link to="/account" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Set an in-game name</Link>
+              </p>
+            )}
           </div>
         </div>
 

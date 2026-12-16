@@ -9,7 +9,7 @@ export default function Register() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [form, setForm] = useState({
-    name: '', email: '', phone: '', password: '',
+    name: '', email: '', phone: '', password: '', nickname: '',
     role: params.get('role') === 'OWNER' ? 'OWNER' : 'PLAYER',
   })
   const [error, setError] = useState('')
@@ -57,6 +57,11 @@ export default function Register() {
         <div className="field">
           <label htmlFor="name">Full name</label>
           <input id="name" className="input" autoComplete="name" required value={form.name} onChange={set('name')} />
+        </div>
+        <div className="field">
+          <label htmlFor="nickname">In-game name <span className="faint">(optional)</span></label>
+          <input id="nickname" className="input" maxLength={20} autoComplete="nickname" placeholder="e.g. DinkMaster" value={form.nickname} onChange={set('nickname')} />
+          <span className="hint">What other players see in open play, instead of your real name.</span>
         </div>
         <div className="field">
           <label htmlFor="email">Email</label>

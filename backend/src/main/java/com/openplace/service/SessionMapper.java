@@ -56,7 +56,7 @@ public class SessionMapper {
             List<String> players = null;
             if (includePlayers) {
                 players = bookings.findBySessionAndStatuses(s.getId(), List.of(BookingStatus.CONFIRMED)).stream()
-                        .map(b -> shortName(b.getUser().getName()))
+                        .map(b -> b.getUser().getDisplayName())
                         .toList();
             }
 

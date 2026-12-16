@@ -110,7 +110,7 @@ public class SessionService {
 
     private static RosterEntryDto entry(Booking b, Integer position) {
         User u = b.getUser();
-        return new RosterEntryDto(b.getId(), u.getId(), u.getName(), u.getEmail(), u.getPhone(),
+        return new RosterEntryDto(b.getId(), u.getId(), u.getName(), u.getNickname(), u.getEmail(), u.getPhone(),
                 b.getStatus(), b.isPaid(), b.getJoinedAt(), position);
     }
 
