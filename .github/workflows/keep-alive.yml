@@ -1,0 +1,19 @@
+name: Keep Open Place awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping API health (waits for a cold start)
+        run: |
+          for i in 1 2 3 4; do
+            if curl -fsS --max-time 30 https://open-place-api.onrender.com/api/health; then echo; exit 0; fi
+            sleep 5
+          done
+          echo "API did not answer" && exit 1
+      - name: Touch the database (keeps Supabase active)
+        run: curl -fsS --max-time 60 https://open-place-api.onrender.com/api/stats > /dev/null
