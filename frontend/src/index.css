@@ -282,3 +282,17 @@ main.container { padding-top: 28px; padding-bottom: 72px; }
 .legal li + li { margin-top: 6px; }
 .legal a { text-decoration: underline; text-underline-offset: 3px; }
 .footer a:hover { color: var(--text); }
+
+/* Slow server / Google sign-in progress */
+.waking {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
+  display: flex; gap: 12px; align-items: center; width: min(440px, calc(100vw - 32px));
+  background: var(--text); color: #fff; padding: 14px 16px; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  animation: wakingIn .25s ease;
+}
+.waking .small { color: rgba(255,255,255,.75); margin-top: 2px; }
+@keyframes wakingIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+.waking-spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3); border-top-color: var(--ball); animation: spin .8s linear infinite; }
+.google-busy { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 600; padding: 10px; border-radius: 999px; background: #f0f0eb; }
+.google-busy .waking-spin { border-color: rgba(17,17,17,.15); border-top-color: var(--text); }
+@keyframes spin { to { transform: rotate(360deg); } }

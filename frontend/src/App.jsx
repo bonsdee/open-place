@@ -1,6 +1,7 @@
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Navbar from './components/Navbar.jsx'
+import ServerWaking from './components/ServerWaking.jsx'
 import { RequireAuth } from './components/ui.jsx'
 import Landing from './pages/Landing.jsx'
 import { Privacy, Terms } from './pages/Legal.jsx'
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <>
       <Navbar />
+      <ServerWaking />
       <main className={pathname === '/' ? 'landing-main' : 'container'}>
         <Routes>
           <Route path="/" element={<Landing />} />

@@ -14,14 +14,15 @@ export default function Register() {
   })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [googleBusy, setGoogleBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const google = async (credential) => {
-    setBusy(true); setError('')
+    setBusy(true); setGoogleBusy(true); setError('')
     try {
       const u = await loginWithGoogle(credential, form.role)
       navigate(u.role === 'OWNER' || u.role === 'ADMIN' ? '/owner' : '/dashboard', { replace: true })
-    } catch (err) { setError(err.message) } finally { setBusy(false) }
+    } catch (err) { setError(err.message) } finally { setBusy(false); setGoogleBusy(false) }
   }
 
   const submit = async (e) => {
@@ -51,7 +52,8 @@ export default function Register() {
             <strong>I own a court</strong><span>Post and manage sessions</span>
           </button>
         </div>
-        {googleEnabled && <><GoogleButton onCredential={google} text="signup_with" /><OrDivider>or sign up with email</OrDivider></>}
+        {googleEnabled && <><GoogleButton onCredential={google} text="signup_with" />
+          {googleBusy && <div className="google-busy"><span className="waking-spin" />Creating your account with Google…</div>}<OrDivider>or sign up with email</OrDivider></>}
         <div className="field">
           <label htmlFor="name">Full name</label>
           <input id="name" className="input" autoComplete="name" required value={form.name} onChange={set('name')} />
@@ -70,7 +72,7 @@ export default function Register() {
           <input id="password" className="input" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={set('password')} />
           <span className="hint">At least 8 characters.</span>
         </div>
-        <button className="btn btn-block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+        <button className="btn btn-block" disabled={busy}>{busy && !googleBusy ? 'Creating account…' : 'Create account'}</button>
         <p className="muted small center">Already have an account? <Link to="/login" style={{ color: 'var(--text)', fontWeight: 600 }}>Log in</Link></p>
       </form>
     </div>

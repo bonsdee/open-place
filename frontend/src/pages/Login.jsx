@@ -11,6 +11,7 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [googleBusy, setGoogleBusy] = useState(false)
 
   const goNext = (u) => {
     const fallback = u.role === 'ADMIN' ? '/admin' : u.role === 'OWNER' ? '/owner' : '/dashboard'
@@ -30,8 +31,8 @@ export default function Login() {
   }
 
   const google = async (credential) => {
-    setBusy(true); setError('')
-    try { goNext(await loginWithGoogle(credential)) } catch (err) { setError(err.message) } finally { setBusy(false) }
+    setBusy(true); setGoogleBusy(true); setError('')
+    try { goNext(await loginWithGoogle(credential)) } catch (err) { setError(err.message) } finally { setBusy(false); setGoogleBusy(false) }
   }
 
   return (
@@ -40,7 +41,8 @@ export default function Login() {
       <p className="muted" style={{ margin: '6px 0 24px' }}>Log in to join sessions.</p>
       <form className="form" onSubmit={submit}>
         <ErrorBox error={error} />
-        {googleEnabled && <><GoogleButton onCredential={google} text="continue_with" /><OrDivider>or use email</OrDivider></>}
+        {googleEnabled && <><GoogleButton onCredential={google} text="continue_with" />
+          {googleBusy && <div className="google-busy"><span className="waking-spin" />Signing you in with Google…</div>}<OrDivider>or use email</OrDivider></>}
         <div className="field">
           <label htmlFor="email">Email</label>
           <input id="email" className="input" type="email" autoComplete="email" required
@@ -51,7 +53,7 @@ export default function Login() {
           <input id="password" className="input" type="password" autoComplete="current-password" required
             value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </div>
-        <button className="btn btn-block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+        <button className="btn btn-block" disabled={busy}>{busy && !googleBusy ? 'Logging in…' : 'Log in'}</button>
         <p className="muted small center">No account? <Link to="/register" style={{ color: 'var(--text)', fontWeight: 600 }}>Sign up</Link></p>
       </form>
     </div>
